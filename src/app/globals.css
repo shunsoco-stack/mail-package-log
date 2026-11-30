@@ -11,6 +11,8 @@
   --green: #25604e;
   --green-soft: #e5efe2;
   --border: #dce1d4;
+  --control-border: #7a8d80;
+  --focus: #88482e;
   --rust: #88482e;
   --rust-soft: #f7e5d8;
   --danger: #8e382d;
@@ -88,7 +90,7 @@ svg {
 }
 
 :focus-visible {
-  outline: 3px solid #b46543;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -185,6 +187,7 @@ svg {
 .back-link,
 .icon-link {
   display: inline-flex;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
   justify-content: center;

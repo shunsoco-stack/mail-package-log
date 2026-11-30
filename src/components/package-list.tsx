@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState, type Ref } from "react";
 import { useAppData } from "./app-provider";
 import { Icon } from "./icon";
 import { PackageStatusBadge } from "./package-status";
@@ -28,8 +28,10 @@ function ListFilters({
   onChange,
   data,
   today,
+  searchRef,
 }: {
   filters: PackageFilters;
+  searchRef: Ref<HTMLInputElement>;
   onChange: (filters: PackageFilters) => void;
   data: AppData;
   today: string;
@@ -42,6 +44,7 @@ function ListFilters({
         <span className="search-control">
           <Icon name="search" size={20} />
           <input
+            ref={searchRef}
             type="search"
             placeholder="照会番号、内容やメモを検索"
             value={filters.query ?? ""}
@@ -120,7 +123,7 @@ function ListFilters({
 
 function PackageTable({ data, records }: { data: AppData; records: PackageRecord[] }) {
   return (
-    <div className="table-scroll">
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="受領記録の表">
       <table className="data-table package-table">
         <caption className="visually-hidden">受領記録</caption>
         <thead>
@@ -232,13 +235,21 @@ function PackageResults({
   now: string;
   view: ListView | null;
 }) {
+  const { canExport } = useAppData();
   const [filters, setFilters] = useState<PackageFilters>({});
+  const searchRef = useRef<HTMLInputElement>(null);
   const records = sortPackages(filterPackages(filterView(data.packages, view, now), filters));
   const hasFilters = Object.values(filters).some(Boolean);
 
   return (
     <div className="stack">
-      <ListFilters filters={filters} onChange={setFilters} data={data} today={datePart(now)} />
+      <ListFilters
+        filters={filters}
+        onChange={setFilters}
+        data={data}
+        today={datePart(now)}
+        searchRef={searchRef}
+      />
       <section className="surface results-panel" aria-labelledby="results-heading">
         <div className="panel-header results-header">
           <div>
@@ -259,7 +270,10 @@ function PackageResults({
               <button
                 className="button button-secondary"
                 type="button"
-                onClick={() => setFilters({})}
+                onClick={() => {
+                  setFilters({});
+                  searchRef.current?.focus();
+                }}
               >
                 条件をクリア
               </button>
@@ -267,6 +281,7 @@ function PackageResults({
             <button
               type="button"
               className="button button-secondary"
+              disabled={!canExport}
               onClick={() =>
                 downloadText(
                   packagesCsv(data, records),
@@ -286,7 +301,13 @@ function PackageResults({
             <PackageCards data={data} records={records} />
           </>
         ) : (
-          <p className="empty-state">条件に一致する受領記録がありません。</p>
+          <p className="empty-state" role="status">
+            {hasFilters
+              ? "条件に一致する受領記録がありません。絞り込みを解除するか、検索条件を変えてください。"
+              : view
+                ? "この表示に該当する記録はありません。「すべての記録を表示」から一覧に戻れます。"
+                : "受領記録はまだありません。「新規受領を登録」から最初の記録を作成できます。"}
+          </p>
         )}
       </section>
     </div>

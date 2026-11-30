@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { useAppData } from "@/components/app-provider";
+import { ConfirmationDialog } from "@/components/confirmation-dialog";
 import { backupFilename, parseBackup, serializeBackup } from "@/lib/backup";
 import { csvFilename, packagesCsv } from "@/lib/csv";
 import { downloadText } from "@/lib/download";
@@ -10,12 +11,18 @@ import type { AppData } from "@/lib/types";
 type PendingChange = { kind: "import"; filename: string; data: AppData } | { kind: "reset" };
 
 export function BackupScreen() {
-  const { data, updateData, resetData } = useAppData();
+  const { data, canExport, replaceData, resetData } = useAppData();
   const [pending, setPending] = useState<PendingChange>();
   const [feedback, setFeedback] = useState<{ message: string; error?: boolean }>();
   const [reading, setReading] = useState(false);
+  const readingFile = useRef(false);
 
-  if (!data) return <p className="empty-state">データを読み込んでいます。</p>;
+  if (!data)
+    return (
+      <p className="empty-state" role="status">
+        受領簿を読み込んでいます。
+      </p>
+    );
 
   const currentData = data;
 
@@ -34,7 +41,8 @@ export function BackupScreen() {
   async function readFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
-    if (!file) return;
+    if (!file || readingFile.current) return;
+    readingFile.current = true;
 
     setPending(undefined);
     setFeedback(undefined);
@@ -52,22 +60,22 @@ export function BackupScreen() {
         error: true,
       });
     } finally {
+      readingFile.current = false;
       setReading(false);
     }
   }
 
   function applyChange() {
-    if (!pending) return;
+    if (!pending) return null;
 
-    if (pending.kind === "import") {
-      updateData(pending.data);
-      setFeedback({ message: "バックアップから復元しました。" });
-    } else {
-      resetData();
-      setFeedback({ message: "既定のデモデータに戻しました。" });
-    }
+    const isImport = pending.kind === "import";
+    const saveError = isImport ? replaceData(pending.data) : resetData();
+    if (saveError) return saveError;
 
-    setPending(undefined);
+    setFeedback({
+      message: isImport ? "バックアップから復元しました。" : "既定のデモデータに戻しました。",
+    });
+    return null;
   }
 
   function startReset() {
@@ -86,10 +94,20 @@ export function BackupScreen() {
             復元用のJSONには、すべての受領記録と宛先、担当、区分が含まれます。
           </p>
           <div className="button-row">
-            <button className="button button-primary" type="button" onClick={exportJson}>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={exportJson}
+              disabled={!canExport}
+            >
               バックアップを書き出す（JSON）
             </button>
-            <button className="button button-secondary" type="button" onClick={exportCsv}>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={exportCsv}
+              disabled={!canExport}
+            >
               受領簿を書き出す（CSV）
             </button>
           </div>
@@ -119,27 +137,6 @@ export function BackupScreen() {
               ファイルを確認しています。
             </p>
           )}
-          {pending?.kind === "import" && (
-            <div className="backup-confirm">
-              <p role="status">
-                「{pending.filename}」の受領記録{" "}
-                <span className="tabular">{pending.data.packages.length}</span>{" "}
-                件で現在のデータを置き換えますか？
-              </p>
-              <div className="button-row">
-                <button className="button button-primary" type="button" onClick={applyChange}>
-                  復元する
-                </button>
-                <button
-                  className="button button-secondary"
-                  type="button"
-                  onClick={() => setPending(undefined)}
-                >
-                  キャンセル
-                </button>
-              </div>
-            </div>
-          )}
         </section>
       </div>
       {feedback && (
@@ -162,30 +159,25 @@ export function BackupScreen() {
             className="button button-danger"
             type="button"
             disabled={reading}
-            aria-expanded={pending?.kind === "reset"}
+            aria-haspopup="dialog"
             onClick={startReset}
           >
             既定データに戻す
           </button>
         </div>
-        {pending?.kind === "reset" && (
-          <div className="backup-confirm">
-            <p role="status">今ある記録をすべて既定のデモデータに置き換えますか？</p>
-            <div className="button-row">
-              <button className="button button-danger" type="button" onClick={applyChange}>
-                既定に戻す
-              </button>
-              <button
-                className="button button-secondary"
-                type="button"
-                onClick={() => setPending(undefined)}
-              >
-                キャンセル
-              </button>
-            </div>
-          </div>
-        )}
       </section>
+      {pending && (
+        <ConfirmationDialog
+          title={pending.kind === "import" ? "バックアップを復元する" : "既定データに戻す"}
+          confirmLabel={pending.kind === "import" ? "復元する" : "既定に戻す"}
+          onConfirm={applyChange}
+          onClose={() => setPending(undefined)}
+        >
+          {pending.kind === "import"
+            ? `現在のデータを「${pending.filename}」の受領記録（${pending.data.packages.length}件）と置き換えますか？`
+            : "今ある受領記録や宛先、区分をデモデータに置き換えます。この操作は元に戻せません。"}
+        </ConfirmationDialog>
+      )}
     </div>
   );
 }

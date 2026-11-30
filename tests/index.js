@@ -19,3 +19,5 @@ load("./dates-status.js");
 load("./packages-people.js");
 load("./seed.js");
 load("./exports.js");
+load("./storage-regressions.js");
+load("./package-regressions.js");

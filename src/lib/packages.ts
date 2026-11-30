@@ -20,7 +20,7 @@ const STATUS_TRANSITIONS: Record<PackageStatus, readonly PackageStatus[]> = {
 };
 
 export function nextStatuses(status: PackageStatus): readonly PackageStatus[] {
-  return STATUS_TRANSITIONS[status];
+  return Object.hasOwn(STATUS_TRANSITIONS, status) ? STATUS_TRANSITIONS[status] : [];
 }
 
 function normalizeSearch(value: string): string {
@@ -31,9 +31,12 @@ function validateInput(
   data: AppData,
   input: PackageInput,
   now: string,
-  existingRecipientId?: string,
+  existing?: PackageRecord,
 ): Result<PackageInput> {
-  if (!isDateTime(input.receivedAt) || input.receivedAt > now) {
+  if (
+    !isDateTime(input.receivedAt) ||
+    (input.receivedAt > now && input.receivedAt !== existing?.receivedAt)
+  ) {
     return { ok: false, error: "受領日時は現在までの日時を入力してください。" };
   }
 
@@ -48,7 +51,7 @@ function validateInput(
   }
 
   const recipient = data.recipients.find(({ id }) => id === input.recipientId);
-  if (!recipient || (recipient.archived && recipient.id !== existingRecipientId)) {
+  if (!recipient || (recipient.archived && recipient.id !== existing?.recipientId)) {
     return { ok: false, error: "有効な宛先を選択してください。" };
   }
 
@@ -124,7 +127,7 @@ export function updatePackage(
     return { ok: false, error: "受領物が見つかりません。" };
   }
 
-  const validated = validateInput(data, input, now, record.recipientId);
+  const validated = validateInput(data, input, now, record);
   if (!validated.ok) {
     return validated;
   }

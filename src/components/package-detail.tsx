@@ -8,7 +8,7 @@ import { PackageForm } from "./package-form";
 import { PackageStatusBadge } from "./package-status";
 import { ReminderCopy } from "./reminder-copy";
 import { StatusForm } from "./status-form";
-import { elapsedDays, formatDateTime, japanDateTime } from "@/lib/dates";
+import { datePart, elapsedDays, formatDateTime, japanDateTime } from "@/lib/dates";
 import { updatePackage } from "@/lib/packages";
 import { isReminderDue, isUndelivered, reminderText } from "@/lib/status";
 import type { AppData, PackageRecord } from "@/lib/types";
@@ -101,6 +101,7 @@ function RecordView({ record, data, now }: { record: PackageRecord; data: AppDat
   const [feedback, setFeedback] = useState("");
   const recipient = data.recipients.find(({ id }) => id === record.recipientId)?.name ?? "";
   const days = elapsedDays(record.receivedAt, now);
+  const receivedAfterToday = datePart(record.receivedAt) > datePart(now);
 
   return (
     <>
@@ -108,7 +109,7 @@ function RecordView({ record, data, now }: { record: PackageRecord; data: AppDat
         <div>
           <div className="detail-status-line">
             <PackageStatusBadge status={record.status} />
-            {isUndelivered(record) && (
+            {isUndelivered(record) && !receivedAfterToday && (
               <span className="age-text tabular" data-overdue={isReminderDue(record, now)}>
                 {days === 0 ? "本日受領" : days + "日経過"}
               </span>
@@ -144,7 +145,8 @@ function RecordView({ record, data, now }: { record: PackageRecord; data: AppDat
           onSave={(input) => {
             const result = updatePackage(data, record.id, input, japanDateTime(new Date()));
             if (!result.ok) return result.error;
-            updateData(result.value);
+            const saveError = updateData(result.value);
+            if (saveError) return saveError;
             setEditing(false);
             setFeedback("受領内容を保存しました。");
             return null;
@@ -206,7 +208,7 @@ export function PackageDetail({ id }: { id: string }) {
       ) : (
         <div className="surface detail-section">
           <h1>受領記録が見つかりません</h1>
-          <p className="page-intro">このブラウザーの受領簿から記録を確認してください。</p>
+          <p>リンク先の記録が、このブラウザーの受領簿にありません。一覧から探し直してください。</p>
         </div>
       )}
     </>

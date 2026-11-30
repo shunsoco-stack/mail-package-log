@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useAppData } from "./app-provider";
 import { Icon } from "./icon";
 import { japanDateTime } from "@/lib/dates";
@@ -24,10 +24,11 @@ export function StatusForm({
   const [recipientChoice, setRecipientChoice] = useState<"recipient" | "proxy">("recipient");
   const [error, setError] = useState("");
   const choices = nextStatuses(record.status);
+  const submitted = useRef(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!nextStatus) return;
+    if (!nextStatus || submitted.current) return;
     const fields = new FormData(event.currentTarget);
     const change: StatusChange = { status: nextStatus };
 
@@ -42,7 +43,12 @@ export function StatusForm({
       setError(result.error);
       return;
     }
-    updateData(result.value);
+    const saveError = updateData(result.value);
+    if (saveError) {
+      setError(saveError);
+      return;
+    }
+    submitted.current = true;
     onSaved();
   }
 
