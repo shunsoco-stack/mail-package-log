@@ -1,0 +1,234 @@
+/* Ledger search and results */
+.filters-panel {
+  display: grid;
+  gap: 14px;
+  padding: 19px 21px;
+}
+.search-field {
+  max-width: 530px;
+}
+.search-control {
+  display: flex;
+  position: relative;
+  align-items: center;
+}
+.search-control svg {
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search-control input {
+  padding-left: 38px;
+}
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.results-panel .table-scroll {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.results-header {
+  flex-wrap: wrap;
+}
+.results-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.results-header .text-action {
+  justify-content: start;
+}
+.package-table {
+  min-width: 700px;
+}
+
+.package-table-title .package-icon {
+  display: inline-grid;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.package-table-title > div {
+  display: inline-block;
+  max-width: min(210px, 58%);
+  vertical-align: middle;
+}
+.package-table-title .record-link {
+  min-height: 44px;
+}
+.package-table-title small {
+  display: block;
+  margin-top: -6px;
+}
+.package-table time {
+  white-space: nowrap;
+}
+
+.package-cards {
+  display: none;
+}
+
+/* Receipt form and detail */
+.package-edit-form {
+  max-width: 850px;
+}
+.form-section,
+.detail-section {
+  padding: 20px 22px;
+}
+.form-section {
+  display: grid;
+  gap: 14px;
+}
+.form-section h2 small {
+  margin-left: 3px;
+  font-weight: 600;
+}
+.form-section > .button {
+  justify-self: start;
+}
+.form-actions {
+  justify-content: flex-end;
+}
+
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(240px, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.detail-section {
+  display: grid;
+  gap: 15px;
+}
+.detail-status-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+}
+.detail-grid > div {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.detail-grid > div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+.detail-grid dt {
+  color: var(--muted);
+  font-size: 0.79rem;
+  font-weight: 650;
+}
+.detail-grid dd {
+  margin-top: 3px;
+  white-space: pre-wrap;
+}
+.status-form {
+  display: grid;
+  gap: 13px;
+}
+
+.detail-timeline {
+  display: grid;
+}
+.detail-timeline li {
+  display: grid;
+  position: relative;
+  gap: 2px;
+  padding: 1px 0 15px 21px;
+  margin-left: 4px;
+  border-left: 1px solid #b7cabc;
+}
+.detail-timeline li:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+.detail-timeline li::before {
+  position: absolute;
+  top: 8px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--green);
+  content: "";
+}
+.detail-timeline time,
+.detail-timeline small {
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+
+/* Responsive ledger */
+@media (max-width: 1040px) {
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters-panel,
+  .form-section,
+  .detail-section {
+    padding: 15px 16px;
+  }
+  .detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results-panel .table-scroll {
+    display: none;
+  }
+  .package-cards {
+    display: block;
+    border-top: 1px solid var(--border);
+  }
+  .package-cards li + li {
+    border-top: 1px solid var(--border);
+  }
+  .package-cards a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 62px;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    color: var(--forest);
+    text-decoration: none;
+  }
+  .package-cards a:hover {
+    background: #f6f7ed;
+  }
+  .package-card-body {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+  }
+  .package-card-body .muted {
+    font-size: 0.78rem;
+  }
+  .package-card-body .status-badge {
+    margin-top: 3px;
+  }
+}
+
+@media (max-width: 470px) {
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-grid > div:nth-last-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+}
