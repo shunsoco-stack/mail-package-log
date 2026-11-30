@@ -42,7 +42,7 @@ function Breakdown({
           ))}
         </ul>
       ) : (
-        <p className="empty-state">集計対象がありません。</p>
+        <p className="empty-state">この期間に該当する受領記録はありません。</p>
       )}
     </section>
   );
@@ -88,6 +88,7 @@ export function StatsScreen() {
               value={from}
               onChange={(event) => setFrom(event.target.value)}
               aria-invalid={invalidRange}
+              aria-describedby={invalidRange ? "stats-period-error" : undefined}
             />
           </label>
           <label className="field">
@@ -97,11 +98,12 @@ export function StatsScreen() {
               value={to}
               onChange={(event) => setTo(event.target.value)}
               aria-invalid={invalidRange}
+              aria-describedby={invalidRange ? "stats-period-error" : undefined}
             />
           </label>
         </div>
         {invalidRange && (
-          <p className="notice notice-error" role="alert">
+          <p id="stats-period-error" className="notice notice-error" role="alert">
             終了日は開始日以降を指定してください。
           </p>
         )}

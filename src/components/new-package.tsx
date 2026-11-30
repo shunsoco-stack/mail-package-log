@@ -26,7 +26,19 @@ export function NewPackage() {
           <p className="page-intro">届いたものと預かり場所を記録します。</p>
         </div>
       </header>
-      {data ? (
+      {!data ? (
+        <p className="empty-state" role="status">
+          受領簿を読み込んでいます。
+        </p>
+      ) : !data.recipients.some(({ archived }) => !archived) ? (
+        <section className="surface form-section">
+          <h2>宛先を登録してください</h2>
+          <p>受領を記録するには、新規登録で選べる宛先が1件以上必要です。</p>
+          <Link className="button button-secondary" href="/people">
+            宛先と担当を開く
+          </Link>
+        </section>
+      ) : (
         <PackageForm
           data={data}
           now={now}
@@ -40,7 +52,8 @@ export function NewPackage() {
               initialStatus,
             );
             if (!result.ok) return result.error;
-            updateData(result.value);
+            const saveError = updateData(result.value);
+            if (saveError) return saveError;
             router.push(packageHref(id));
             return null;
           }}
@@ -50,10 +63,6 @@ export function NewPackage() {
             </Link>
           }
         />
-      ) : (
-        <p className="empty-state" role="status">
-          受領簿を読み込んでいます。
-        </p>
       )}
     </>
   );

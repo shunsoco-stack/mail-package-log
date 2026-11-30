@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useAppData } from "@/components/app-provider";
 import { CategoryDirectory } from "@/components/category-directory";
+import { ConfirmationDialog } from "@/components/confirmation-dialog";
 import { addRecipient, countByPerson, removeRecipient, updateRecipient } from "@/lib/people";
 import { createEntityId } from "@/lib/entity-id";
 import type { Recipient, RecipientKind } from "@/lib/types";
@@ -101,6 +102,8 @@ export function PeopleScreen() {
   const { data, updateData } = useAppData();
   const [editing, setEditing] = useState<string | typeof newRecipient | null>(null);
   const [feedback, setFeedback] = useState<Feedback>();
+  const [pendingDelete, setPendingDelete] = useState<Recipient>();
+  const addButton = useRef<HTMLButtonElement>(null);
 
   if (!data) return <p className="empty-state">データを読み込んでいます。</p>;
 
@@ -121,24 +124,45 @@ export function PeopleScreen() {
       return;
     }
 
-    updateData(result.value);
+    const saveError = updateData(result.value);
+    if (saveError) {
+      setFeedback({ message: saveError, error: true, recipientId: id });
+      return;
+    }
     setEditing(null);
     setFeedback({ message: id ? "宛先を更新しました。" : "宛先を追加しました。", recipientId: id });
   }
 
-  function deleteRecipient(recipient: Recipient) {
+  function requestDelete(recipient: Recipient) {
     const result = removeRecipient(directory, recipient.id);
-
     if (!result.ok) {
       setFeedback({ message: result.error, error: true, recipientId: recipient.id });
       return;
     }
+    setFeedback(undefined);
+    setPendingDelete(recipient);
+  }
 
-    if (!window.confirm("宛先「" + recipient.name + "」を削除しますか？")) return;
+  function confirmDelete() {
+    if (!pendingDelete) return null;
+    const result = removeRecipient(directory, pendingDelete.id);
+    if (!result.ok) return result.error;
 
-    updateData(result.value);
+    const saveError = updateData(result.value);
+    if (saveError) return saveError;
     setEditing(null);
     setFeedback({ message: "宛先を削除しました。" });
+    return null;
+  }
+
+  function closeDelete() {
+    if (
+      pendingDelete &&
+      !directory.recipients.some(({ id, archived }) => id === pendingDelete.id && !archived)
+    ) {
+      addButton.current?.focus();
+    }
+    setPendingDelete(undefined);
   }
 
   return (
@@ -154,6 +178,7 @@ export function PeopleScreen() {
           <button
             className="button button-primary"
             type="button"
+            ref={addButton}
             aria-expanded={editing === newRecipient}
             onClick={() => openEditor(editing === newRecipient ? null : newRecipient)}
           >
@@ -193,7 +218,8 @@ export function PeopleScreen() {
                         className="button button-secondary"
                         type="button"
                         aria-label={recipient.name + "を削除"}
-                        onClick={() => deleteRecipient(recipient)}
+                        aria-haspopup="dialog"
+                        onClick={() => requestDelete(recipient)}
                       >
                         削除
                       </button>
@@ -214,7 +240,7 @@ export function PeopleScreen() {
             ))}
           </ul>
         ) : (
-          <p className="empty-state">宛先が登録されていません。</p>
+          <p className="empty-state">宛先はまだありません。「宛先を追加」から登録できます。</p>
         )}
       </section>
       <div className="columns">
@@ -240,6 +266,17 @@ export function PeopleScreen() {
         </section>
         <CategoryDirectory data={directory} onChange={updateData} />
       </div>
+      {pendingDelete && (
+        <ConfirmationDialog
+          title="宛先を削除する"
+          confirmLabel="宛先を削除"
+          onConfirm={confirmDelete}
+          onClose={closeDelete}
+        >
+          「{pendingDelete.name}
+          」を宛先から削除します。新規受領の登録時に、この宛先を選べなくなります。
+        </ConfirmationDialog>
+      )}
     </div>
   );
 }

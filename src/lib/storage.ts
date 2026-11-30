@@ -1,4 +1,4 @@
-import { parseBackup, serializeBackup } from "./backup";
+import { parseBackup, serializeBackup, validateBackup } from "./backup";
 import { createSeed } from "./seed";
 import type { AppData } from "./types";
 
@@ -22,6 +22,10 @@ export function loadStoredData(
   }
 }
 
-export function saveStoredData(storage: Pick<Storage, "setItem">, data: AppData): void {
-  storage.setItem(STORAGE_KEY, serializeBackup(data));
+export function saveStoredData(storage: Pick<Storage, "setItem">, data: AppData): string {
+  // Validate before replacing the only saved copy, even if the device clock moved back.
+  validateBackup(data);
+  const saved = serializeBackup(data);
+  storage.setItem(STORAGE_KEY, saved);
+  return saved;
 }

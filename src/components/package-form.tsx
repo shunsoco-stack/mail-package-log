@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Icon } from "./icon";
 import type { AppData, PackageInput, PackageRecord } from "@/lib/types";
 
@@ -16,11 +16,15 @@ type PackageFormProps = {
 
 export function PackageForm({ data, now, record, onSave, cancel }: PackageFormProps) {
   const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const submitting = useRef(false);
   const [initialStatus, setInitialStatus] = useState<InitialStatus>("held");
   const isNotice = record ? record.status === "notice" : initialStatus === "notice";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     const fields = new FormData(event.currentTarget);
 
     function get(name: keyof PackageInput) {
@@ -39,7 +43,14 @@ export function PackageForm({ data, now, record, onSave, cancel }: PackageFormPr
       handling: get("handling"),
     };
 
-    setError(onSave(input, initialStatus) ?? "");
+    const saveError = onSave(input, initialStatus);
+    if (saveError) {
+      submitting.current = false;
+      setError(saveError);
+    } else {
+      setError("");
+      setSubmitted(true);
+    }
   }
 
   return (
@@ -55,7 +66,7 @@ export function PackageForm({ data, now, record, onSave, cancel }: PackageFormPr
               type="datetime-local"
               name="receivedAt"
               defaultValue={record?.receivedAt ?? now}
-              max={now}
+              max={record && record.receivedAt > now ? record.receivedAt : now}
               required
             />
           </label>
@@ -183,7 +194,7 @@ export function PackageForm({ data, now, record, onSave, cancel }: PackageFormPr
       )}
       <div className="button-row form-actions">
         {cancel}
-        <button className="button button-primary" type="submit">
+        <button className="button button-primary" type="submit" disabled={submitted}>
           <Icon name="check" size={19} />
           {record ? "変更を保存" : "受領を登録"}
         </button>

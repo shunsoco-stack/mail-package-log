@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { StorageNotice } from "./app-provider";
 import { Icon, type IconName } from "./icon";
 
 type NavItem = { href: string; label: string; icon: IconName };
@@ -146,7 +147,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             デモ用の架空データです
           </Link>
         </header>
-        <main className="main-content" id="main">
+        <main className="main-content" id="main" tabIndex={-1}>
+          <StorageNotice />
           {children}
         </main>
       </div>

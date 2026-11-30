@@ -43,7 +43,7 @@ export function CategoryDirectory({
   onChange,
 }: {
   data: AppData;
-  onChange: (data: AppData) => void;
+  onChange: (data: AppData) => string | null;
 }) {
   const [editing, setEditing] = useState<string | typeof newCategory | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -67,7 +67,11 @@ export function CategoryDirectory({
       return;
     }
 
-    onChange(result.value);
+    const saveError = onChange(result.value);
+    if (saveError) {
+      setFeedback({ message: saveError, error: true, categoryId: id });
+      return;
+    }
     setEditing(null);
     setFeedback({
       message: id ? "区分名を変更しました。" : "区分を追加しました。",
