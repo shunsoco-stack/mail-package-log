@@ -325,3 +325,13 @@ test("正しいUnicode文字を含む受領物IDはバックアップで維持�
 
   assert.equal(parseBackup(serializeBackup(data), now).packages[0].id, "架空-📦");
 });
+
+test("端末の時計が巻き戻っても保存済みの受領簿は既定データで上書きしない", () => {
+  const data = fixture();
+  data.packages[0].receivedAt = "2026-12-01T00:10";
+  const storage = { getItem: () => serializeBackup(data) };
+  const earlier = new Date("2026-11-30T15:05:00Z");
+
+  assert.deepEqual(loadStoredData(storage, earlier), { data, recovered: false });
+  assert.throws(() => parseBackup(serializeBackup(data), earlier), Error);
+});

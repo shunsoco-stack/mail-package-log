@@ -15,7 +15,8 @@ export function loadStoredData(
   }
 
   try {
-    return { data: parseBackup(saved, now), recovered: false };
+    // Do not pass now: a backward clock change must not wipe saved records.
+    return { data: parseBackup(saved), recovered: false };
   } catch {
     return { data: createSeed(now), recovered: true };
   }
