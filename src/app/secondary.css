@@ -1,0 +1,268 @@
+/* Shared section headers */
+
+.directory-section,
+.stats-range,
+.stats-overview {
+  padding: 22px;
+}
+
+@media (max-width: 700px) {
+  .directory-section,
+  .stats-range,
+  .stats-overview {
+    padding: 16px;
+  }
+}
+
+.secondary-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.secondary-section-header .section-heading {
+  margin: 0;
+}
+
+.secondary-section-header p {
+  margin: 0.25rem 0 0;
+}
+
+/* Recipient, staff and category directories */
+
+.directory-section {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  align-content: start;
+}
+
+.directory-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directory-entry {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--border, #dbddd2);
+}
+
+.directory-entry:last-child {
+  padding-bottom: 0;
+}
+
+.directory-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(6.5rem, auto);
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.directory-row-category,
+.directory-row-staff {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.directory-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.55rem;
+}
+
+.directory-person strong,
+.directory-row > strong,
+.stats-bar-label > span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.directory-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.directory-counts > div {
+  min-width: 3.1rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 0.45rem;
+  background: var(--surface-soft, #f4f4ec);
+  text-align: center;
+}
+
+.directory-counts dt {
+  color: var(--muted, #526354);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.directory-counts dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.directory-actions {
+  justify-content: flex-end;
+}
+
+.directory-form,
+.backup-confirm {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--border, #dbddd2);
+  border-radius: 0.55rem;
+  background: var(--surface-soft, #f4f4ec);
+}
+
+.directory-section .notice {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .directory-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .directory-row-category {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .directory-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Period controls and receipt breakdowns */
+
+.stats-range,
+.stats-overview,
+.stats-breakdown {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  align-content: start;
+}
+
+.stats-range input {
+  width: 100%;
+  min-width: 0;
+}
+
+.stats-breakdown .section-heading {
+  margin: 0;
+}
+
+.stats-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.stats-totals > div {
+  min-width: 0;
+  padding: 0.65rem;
+  border-radius: 0.45rem;
+  background: var(--surface-soft, #f4f4ec);
+}
+
+.stats-totals dt {
+  color: var(--muted, #526354);
+  font-size: 0.8rem;
+}
+
+.stats-totals dd {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.stats-totals dd strong {
+  font-size: clamp(1rem, 4vw, 1.65rem);
+  overflow-wrap: anywhere;
+}
+
+.stats-bar-list {
+  display: grid;
+  gap: 0.95rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-bar-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+
+.stats-bar-track {
+  overflow: hidden;
+  height: 0.5rem;
+  border: 1px solid var(--border, #dbddd2);
+  border-radius: 999px;
+  background: var(--surface-soft, #f4f4ec);
+}
+
+.stats-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, #984c32);
+}
+
+/* Backup actions and keyboard-accessible file picker */
+
+.backup-card {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  align-content: start;
+  scroll-margin-top: 1rem;
+}
+
+.backup-card h2,
+.backup-card p {
+  margin: 0;
+}
+
+.backup-confirm p {
+  overflow-wrap: anywhere;
+}
+
+.backup-file-control {
+  position: relative;
+  max-width: 100%;
+}
+
+.backup-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.backup-file-input:focus + .button {
+  outline: 2px solid var(--accent, #984c32);
+  outline-offset: 3px;
+}
+
+.backup-file-input:disabled + .button {
+  opacity: 0.6;
+  cursor: wait;
+}
